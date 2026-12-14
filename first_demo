@@ -1,0 +1,35 @@
+from anthropic import Anthropic
+import json
+
+client = Anthropic(
+    api_key="XXXX",
+    base_url="https://api.ai.kodekloud.com/"
+)
+
+QUESTION="I purchased product one week before. Can I return my order ?"
+SYSTEM="You are an shopping assist, we cannot return orders that are 30days from order date.  Respond shortly"
+
+response = client.messages.create(
+    model="claude-sonnet-5-5",
+    max_tokens=200,
+    output_config={"effort" : "low"},
+    messages=[
+        {
+            "role": "user",
+            "content": QUESTION
+        },
+        {
+            "role": "system",
+            "content": SYSTEM
+        }
+    ]
+)
+
+#print(response)
+#print(json.dumps(response.model_dump(), indent=4))
+
+print (response.stop_reason)
+
+for block in response.content:
+    if block.type == "text":
+        print (block.text)
